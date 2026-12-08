@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dream List β</title>
+<style>
+:root{--navy:#20283B;--bg:#DCEEFF;--star:#FFD65A;--accent:#78CDE0;--blue:#2457b8;--sub:#6b7488;--line:#e3e8f1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:var(--navy);background:linear-gradient(135deg,#cfe3fa,#eef6ff);display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;overflow:hidden}
+#app{position:relative;width:390px;height:min(844px,calc(100dvh - 16px));background:#fff;border-radius:34px;overflow:hidden;box-shadow:0 24px 70px #20283b40;border:2px solid #fff;isolation:isolate}
+#status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;padding:4px 24px 0;font-size:13px;font-weight:700;z-index:20;pointer-events:none}
+#stage{position:absolute;inset:0;perspective:1100px}
+@media(max-width:500px){#app{width:100vw;height:100dvh;border:0;border-radius:0}#status{display:none}.page{padding-top:env(safe-area-inset-top)!important}}
+#ver{position:absolute;left:8px;bottom:2px;font-size:9px;color:#8a93a8;z-index:200;pointer-events:none;letter-spacing:.04em}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:34px;background:linear-gradient(180deg,#eef7ff,#fff 35%);backface-visibility:hidden}
+.sky{background:radial-gradient(ellipse at 15% 5%,#c9e4ff 0,transparent 55%),radial-gradient(ellipse at 90% 85%,#cfe9fb 0,transparent 55%),#f4f9ff}
+.hd{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:800;font-size:16px}
+.hd .ib{width:34px;height:34px}
+.ib{border:0;background:none;color:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 18px 24px;scrollbar-width:none}
+.body::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.3,2.4,.5,1),background .2s,color .2s}
+button:active{transform:scale(.92)}
+.ripple{position:absolute;border-radius:50%;background:#78cde088;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.pop{animation:pop .5s cubic-bezier(.3,2,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:30px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;margin-top:12px}
+.btn.w{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.sm{min-height:36px;font-size:13px;margin-top:8px}
+.field{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:0 16px;height:48px;margin-top:12px;color:var(--blue);box-shadow:0 2px 8px #2457b80d}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px #78cde033}
+.field input{border:0;outline:0;flex:1;min-width:0;color:var(--navy);background:none;font-size:14px}
+.in{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:6px;background:#fff;outline-color:var(--accent);font-size:14px}
+label.l{display:block;font-size:12px;font-weight:700;margin-top:12px;color:var(--sub)}
+.link{border:0;background:none;color:var(--blue);font-weight:700}
+h2.sec{font-size:15px;margin:18px 0 10px}
+h2.bar{border-left:4px solid var(--star);padding-left:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;box-shadow:0 4px 14px #20283b0d}
+.tilt{transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform;position:relative}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff9,transparent 55%);opacity:0;transition:opacity .25s}
+.tilt.on::after{opacity:.7}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .th{width:92px;height:56px;border-radius:9px;overflow:hidden;flex:none}
+.th svg,.th img,.hero svg,.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.row .t{flex:1;font-weight:800;font-size:14px;line-height:1.45;min-width:0}
+.row small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.stagger>*{animation:rise .5s both cubic-bezier(.2,1.3,.4,1)}
+.stagger>*:nth-child(2){animation-delay:.05s}.stagger>*:nth-child(3){animation-delay:.1s}.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.2s}.stagger>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff;padding:6px 0 14px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--sub)}
+nav button.on{color:var(--blue);font-weight:800}
+nav button.on svg{animation:jelly .6s}
+@keyframes jelly{30%{transform:scale(1.35,.75)}50%{transform:scale(.8,1.2)}70%{transform:scale(1.1,.92)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+.wrap{flex-wrap:wrap}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 17px;font-size:12.5px;font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy);animation:pop .45s}
+.prog{height:8px;border-radius:8px;background:#dfe3ea;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#2f6fd8,var(--accent));border-radius:8px;animation:grow 1s cubic-bezier(.2,1,.3,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.task:last-child{border:0}
+.chk{width:26px;height:26px;border-radius:9px;border:2px solid #b9c3d6;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.chk.on{background:var(--blue);border-color:var(--blue);animation:pop .4s}
+.task .tx{flex:1;min-width:0;word-break:break-word}
+.task.done .tx{text-decoration:line-through;color:#9aa3b5}
+.tag{font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px;background:#eaf3ff;color:var(--blue);white-space:nowrap}
+.mini{border:0;background:#eef2f8;border-radius:10px;font-size:11px;padding:5px 8px}
+.mini.on{background:var(--star)}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:20px}
+#overlay{position:absolute;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:22px;background:#20283b73;animation:fade .25s}
+#overlay.show{display:flex}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:20px;padding:20px;width:100%;max-height:88%;overflow-y:auto;animation:mod .5s cubic-bezier(.2,1.5,.4,1);text-align:center}
+.modal form,.modal .left{text-align:left}
+@keyframes mod{from{transform:translateY(60px) scale(.8) rotateX(25deg);opacity:0}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:absolute;left:50%;bottom:86px;translate:-50% 0;background:var(--navy);color:#fff;border-radius:22px;padding:10px 18px;font-size:12.5px;z-index:150;opacity:0;transform:translateY(20px);transition:.4s cubic-bezier(.2,1.6,.4,1);pointer-events:none;width:max-content;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:none}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:160}
+.logo{font-size:36px;font-weight:900;letter-spacing:-.02em;font-family:"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center}
+canvas.slime{width:100%;height:170px;touch-action:none;flex:none;cursor:grab}
+.tw{position:absolute;color:var(--star);animation:tw 3s infinite ease-in-out;pointer-events:none}
+@keyframes tw{50%{transform:scale(.6) rotate(40deg);opacity:.4}}
+.banner{height:98px;border-radius:14px;overflow:hidden;position:relative}
+.banner b{position:absolute;left:18px;top:24px;font-size:16px;line-height:1.6}
+.banner>svg{width:100%;height:100%;display:block}
+.hero{height:128px;margin:0 -18px 14px;overflow:hidden}
+.stat{border-radius:14px;background:#fff3da;padding:14px;text-align:center;font-size:12px;font-weight:700}
+.stat b{display:block;font-size:24px}
+.menu{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 10px;font-weight:700;font-size:13.5px;border-bottom:1px solid var(--line);text-align:left;color:var(--navy)}
+.menu span{flex:1}.menu>svg:first-child{color:var(--blue)}
+.menu.red{background:#ffe9ec;color:#d63850;border-radius:10px;border:0;margin-top:8px}.menu.red svg{color:#d63850}
+/* 3Dキューブ */
+.cubebox{height:200px;perspective:700px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.cube{width:120px;height:120px;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:14px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:10px;box-shadow:inset 0 0 25px #ffffff90}
+/* 紙芝居 */
+.theater{position:relative;height:340px;border:10px solid #8a5a35;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px #0004,inset 0 0 0 3px #f2d9a8;perspective:900px;background:#bfe6ff;cursor:pointer}
+.scene{position:absolute;inset:0;transform-origin:left center;animation:flip .8s cubic-bezier(.3,.9,.3,1)}
+@keyframes flip{from{transform:rotateY(-95deg);filter:brightness(.6)}}
+.act{position:absolute;filter:drop-shadow(3px 5px 0 #0003);transform-origin:50% 100%}
+.act svg{display:block;width:100%;overflow:visible}
+.sway{animation:sway 3.2s ease-in-out infinite}.hop{animation:hop 1.3s ease-in-out infinite}.walk{animation:walk 4s ease-in-out infinite}
+.spin{animation:spin 6s linear infinite;transform-origin:50% 50%}.float{animation:float 3s ease-in-out infinite}.flipx{animation:flipx 3.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.04,.96)}50%{transform:translateY(-16px) scale(.97,1.03) rotate(3deg)}}
+@keyframes walk{0%,100%{transform:translateX(-14px) rotate(-3deg)}25%{transform:translateX(0) rotate(3deg)}50%{transform:translateX(14px) rotate(-3deg)}75%{transform:translateX(0) rotate(3deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translate(8px,-12px) rotate(8deg)}}
+@keyframes flipx{0%,70%,100%{transform:rotateY(0)}85%{transform:rotateY(180deg)}}
+.speech{background:#fffdf5;border:3px solid var(--navy);border-radius:16px;padding:12px 14px;min-height:104px;margin-top:12px;font-size:13.5px;line-height:1.75;box-shadow:4px 5px 0 #20283b30;cursor:pointer}
+.speech b{display:inline-block;background:var(--star);border-radius:8px;padding:0 8px;font-size:11px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumb{border:3px solid #fff;border-radius:10px;height:78px;position:relative;box-shadow:0 3px 10px #0002;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#bfe6ff}
+.thumb.lock{background:#d7dbe3;color:#7b8396}
+/* 投稿 */
+.post .who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+.post p{font-size:13.5px;margin:8px 0;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.post img{width:100%;border-radius:10px;max-height:200px;object-fit:cover}
+.cm{font-size:12px;background:#f3f6fb;border-radius:10px;padding:6px 10px;margin-top:5px;word-break:break-word}
+/* チュートリアル */
+#tour{position:absolute;inset:0;z-index:120;display:none}
+#spot{position:absolute;border-radius:16px;box-shadow:0 0 0 2000px #20283bb8;border:3px solid var(--star);transition:all .5s cubic-bezier(.3,1.3,.5,1)}
+#tip{position:absolute;left:24px;right:24px;background:#fff;border-radius:18px;padding:16px;font-size:13px;line-height:1.7;transition:top .5s cubic-bezier(.3,1.3,.5,1)}
+.calm *,.calm *::before,.calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status"><span id="clock">9:41</span><span>▂▄▆ ᯤ ▰</span></div>
+  <div id="stage"></div>
+  <div id="overlay"></div>
+  <div id="tour"><div id="spot"></div><div id="tip"></div></div>
+  <div id="toast"></div>
+  <canvas id="fx"></canvas>
+  <div id="ver">β Ver-1.0</div>
+</div>
+<script>
+"use strict";
+/* ========== 基本ユーティリティ ========== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $("#app"), stage = $("#stage"), overlay = $("#overlay");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const jp = s => s ? s.replaceAll("-", "/") : "未設定";
+
+/* ========== アイコン ========== */
+const PATHS = {
+  home:'<path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z"/>', back:'<path d="m15 4-8 8 8 8"/>', next:'<path d="m9 5 7 7-7 7"/>',
+  bell:'<path d="M6 17V10a6 6 0 0 1 12 0v7l2 1H4zM10 21h4" fill="currentColor"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>', lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+  eyeoff:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM4 21 20 3"/><circle cx="12" cy="12" r="2.5"/>',
+  eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>', share:'<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/>',
+  cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h2M14 14h2"/>', tag:'<path d="M4 4h8l9 9-8 8-9-9z"/><circle cx="8.5" cy="8.5" r="1"/>',
+  check:'<path d="m5 13 4 4L19 7" stroke-width="3"/>', out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
+  book:'<path d="M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14"/>', heart:'<path d="M12 20S3 14 3 8.500C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14 12 20 12 20z"/>',
+  plane:'<path d="m3 11 18-8-5 18-4-7zM12 14l9-11"/>', tree:'<path d="m12 3 6 8h-3l4 6H5l4-6H6zM12 17v4"/>', music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  star:'<path d="m12 3 2.8 5.800 6.200.900-4.500 4.400 1 6.200-5.500-3-5.500 3 1-6.200L3 9.700l6.200-.900z"/>', chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>'
+};
+const ic = (n, c = "") => `<svg class="i" viewBox="0 0 24 24" style="${c}">${PATHS[n]}</svg>`;
+const STAR_D = "M50 6 62 35 94 38 70 59 77 91 50 74 23 91 30 59 6 38 38 35Z";
+const logoStar = s => `<svg width="${s}" height="${s}" viewBox="0 0 110 100" aria-hidden="true"><path d="M2 78q14-4 24-20M10 92q16-4 28-16" stroke="#78CDE0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${STAR_D}" transform="translate(12 0)" fill="#FFD65A" stroke="#2457b8" stroke-width="6" stroke-linejoin="round"/></svg>`;
+
+/* ========== イラスト（写真の代わりにコードで描画） ========== */
+function art(k) {
+  const sky = (a, b) => `<defs><linearGradient id="g_${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="100" fill="url(#g_${k})"/>`;
+  const tr = (x, y, r) => `<rect x="${x-2}" y="${y}" width="4" height="${r*1.4}" fill="#7b5334"/><circle cx="${x}" cy="${y}" r="${r}" fill="#4e9a4a"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/1.8}" fill="#74bd5c"/>`;
+  const m = {
+    beach: sky("#6fb4ee","#ffe3b0") + `<circle cx="98" cy="46" r="11" fill="#fff6c8"/><rect y="52" width="160" height="30" fill="#2f9fc4"/><path d="M0 100V74q60-8 160 20v6z" fill="#efd29a"/><path d="M0 74q60-8 160 20" stroke="#fff" stroke-width="3" fill="none"/>`,
+    park: sky("#a8d8ff","#e8f6ff") + `<rect y="56" width="160" height="44" fill="#78b957"/><path d="M68 56h24l40 44H28z" fill="#d9d2c1"/>${tr(20,42,17)}${tr(46,48,11)}${tr(115,48,11)}${tr(141,42,17)}`,
+    river: sky("#9fd2fb","#e6f5ff") + `<rect y="48" width="160" height="52" fill="#5c9e4c"/><path d="M70 48q30 20-10 52h70q-20-30-45-52z" fill="#55b3d8"/>${tr(22,40,15)}${tr(140,42,14)}`,
+    plant: sky("#bfe3ff","#eefaff") + `<rect y="62" width="160" height="38" fill="#86c064"/>${tr(30,34,18)}<circle cx="82" cy="42" r="8" fill="#e8b48a"/><path d="M72 74l4-24h14l5 24z" fill="#4a6fa8"/><path d="M110 78V58M110 62q-14-2-12-12 12 0 12 12 0-14 14-12-1 12-14 12" stroke="#3f8d45" stroke-width="3" fill="#5db35a"/>`,
+    laptop: sky("#e8edf3","#cfd6df") + `<path d="M0 66h160v34H0z" fill="#b99a78"/><rect x="48" y="22" width="68" height="46" rx="4" fill="#333c50"/><rect x="52" y="26" width="60" height="38" fill="#9fd8ee"/><path d="M60 36h26M60 44h40M60 52h20" stroke="#fff" stroke-width="3"/><path d="M36 76h92l-10-8H46z" fill="#d7dbe2"/>`,
+    dumbbell: sky("#d9dde4","#aeb6c2") + `<path d="M0 68h160v32H0z" fill="#8c94a3"/><g stroke="#2b303c" stroke-linecap="round"><path d="M45 66h70" stroke-width="8"/><path d="M45 48v36M60 52v28M100 52v28M115 48v36" stroke-width="11"/></g>`
+  };
+  return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${m[k] || m.park}</svg>`;
+}
+const cityBanner = `<svg viewBox="0 0 360 100" preserveAspectRatio="xMidYMid slice"><rect width="360" height="100" fill="#bfe2ff"/><g fill="#fff"><ellipse cx="190" cy="30" rx="40" ry="12"/><ellipse cx="320" cy="18" rx="30" ry="9"/></g><g fill="#6a9fd0">${[[180,40],[200,26],[222,48],[244,14],[266,36],[290,28],[314,45],[336,34]].map(([x,y])=>`<rect x="${x}" y="${y}" width="17" height="${80-y}"/>`).join("")}</g><path d="M0 74q90-18 180 0t180-4v30H0z" fill="#6fae55"/><path d="M0 88q120-12 360 4v8H0z" fill="#69bde0"/></svg>`;
+const CAT_ART = {旅行:"beach", 勉強:"laptop", 健康:"dumbbell", 社会貢献:"plant", 趣味:"river", その他:"park"};
+const pic = g => g.photo ? `<img src="${esc(g.photo)}" alt="">` : art(g.art || CAT_ART[g.cat] || "park");
+
+/* ========== データ保存 ========== */
+const KEY = "dreamlist_beta_v1";
+let db = {users:{}, session:null};
+try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("保存容量がいっぱいです。写真を減らしてください"); } };
+let D = null; // ログイン中ユーザーのデータ
+
+const CATALOG = [
+  {title:"旅行に行く", cat:"旅行", likes:432, art:"park", steps:["行きたい場所を3つ調べる","予算を決める","日程を決める","予約する"]},
+  {title:"プログラミングをマスターする", cat:"勉強", likes:210, art:"laptop", steps:["教材を選ぶ","環境をつくる","毎日30分コードを書く","小さなアプリを作る"]},
+  {title:"健康な体をつくる", cat:"健康", likes:178, art:"dumbbell", steps:["運動する曜日を決める","ストレッチを5分","20分歩く","1か月続ける"]},
+  {title:"英語で会話する", cat:"勉強", likes:156, art:"laptop", steps:["単語を10個覚える","音読を5分","英語で日記を1行","会話に挑戦する"]},
+  {title:"資格を取得する", cat:"勉強", likes:149, art:"laptop", steps:["参考書を用意する","試験日を決める","問題を5問解く","間違えた問題を見直す","模擬試験を1回受ける"]},
+  {title:"イラストを100枚描く", cat:"趣味", likes:98, art:"river", steps:["道具をそろえる","1枚描く","10枚描く","50枚描く","100枚描く"]},
+  {title:"フルマラソン完走（スポーツ）", cat:"健康", likes:87, art:"park", steps:["靴を用意する","2km走る","5km走る","10km走る"]},
+  {title:"好きなゲームを全クリする（ゲーム）", cat:"趣味", likes:76, art:"river", steps:["遊ぶ時間を決める","半分まで進める","クリアする"]},
+  {title:"地域の清掃に参加する", cat:"社会貢献", likes:64, art:"plant", steps:["活動を探す","申し込む","参加する"]},
+  {title:"ダイエットを成功させる", cat:"健康", likes:120, art:"dumbbell", steps:["目標を決める","食事を記録する","週2回運動する"]}
+];
+
+function mkGoal(o) {
+  const steps = (o.steps || []).map((t, i) => ({id:uid(), text:t, type:"small", done:i < (o.doneN || 0), today:i === (o.doneN || 0)}));
+  return {id:uid(), title:"", cat:"その他", due:"", priority:"中", visibility:"友達のみ", desc:"", status:o.doneN ? "挑戦中" : "未着手", created:ymd(), ...o, steps};
+}
+function newData(name, demo) {
+  const d = {name, totalPt:0, goals:[], posts:[], history:[], story:{}, blocked:[], tutorial:false,
+    set:{bgm:true, track:"sora", se:true, calm:false, notify:true},
+    friends:[
+      {id:uid(), who:"みお", text:"ランニング、今日は2km走れた！", want:"cheer", likes:3, comments:[], goal:"今週は5kmを目指す"},
+      {id:uid(), who:"はると", text:"英語の勉強が続かない…何かコツある？", want:"advice", likes:1, comments:[]},
+      {id:uid(), who:"ゆい", text:"今日も1ページ読んだ", want:"log", likes:0, comments:[]}
+    ]};
+  if (demo) {
+    d.totalPt = 920;
+    d.goals.push(mkGoal({title:"海外旅行に行く", cat:"旅行", due:"2026-12-31", art:"beach", desc:"一生に一度は、きれいな海を見に行きたい！", steps:["行きたい国を決める","パスポートを用意する","旅費を貯める","航空券を予約する","持ち物を準備する"], doneN:3}));
+    [["資格を取得する","勉強",2],["イラストを100枚描く","趣味",3],["健康な体をつくる","健康",1],["英語で会話する","勉強",1]].forEach(([t,c,n]) => {
+      d.goals.push(mkGoal({title:t, cat:c, steps:CATALOG.find(x => x.title === t).steps, doneN:n}));
+    });
+    ["初めての個展","箱根旅行","自転車で30km","本を10冊読む","料理を5品覚える","早起き1か月","部屋の模様替え","映画を20本観る","ギターで1曲弾く","タイピング上達","植物を育てる","家族に手紙を書く"].forEach((t, i) => {
+      const g = mkGoal({title:t, cat:i % 2 ? "趣味" : "その他", steps:["はじめる","やりとげる"], doneN:2});
+      Object.assign(g, {status:"達成", achieved:`2026-${String(11 - Math.floor(i / 2)).padStart(2,"0")}-10`, comment:"やりきった！"});
+      d.goals.push(g);
+    });
+    d.history = [
+      {title:"公園の清掃活動", date:"2025-11-16", min:15, art:"park"},
+      {title:"川の清掃活動", date:"2025-11-09", min:30, art:"river"},
+      {title:"植樹ボランティア", date:"2025-10-26", min:60, art:"plant"}
+    ];
+  }
+  return d;
+}
+async function hash(s) {
+  if (window.crypto?.subtle) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+  }
+  let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return "f" + h;
+}
+const progress = g => g.status === "達成" ? 100 : g.steps.length ? Math.round(g.steps.filter(s => s.done).length / g.steps.length * 100) : 0;
+const goal = id => D.goals.find(g => g.id === id);
+const active = () => D.goals.filter(g => g.status !== "達成");
+
+/* ========== 効果音・BGM（Web Audioで自動演奏） ========== */
+let AC, bgmTimer, bgmStep = 0, customAudio, started = false;
+const TRACKS = {
+  sora:{name:"そらの散歩", bpm:100, wave:"triangle", mel:[72,0,76,79,81,0,79,76,74,0,76,72,69,0,67,0,72,74,76,0,79,81,84,0,81,79,76,74,72,0,0,0], bass:[48,45,41,43]},
+  tabi:{name:"紙のぼうけん", bpm:128, wave:"square", mel:[67,72,0,72,74,76,0,72,77,76,74,0,71,74,0,67,69,72,0,76,81,0,79,76,74,0,76,74,72,0,0,0], bass:[48,53,45,43]},
+  yoru:{name:"星降る夜", bpm:72, wave:"sine", mel:[76,0,0,81,0,79,0,0,72,0,0,76,0,74,0,0,69,0,0,72,0,76,0,0,74,0,71,0,72,0,0,0], bass:[45,41,48,43]}
+};
+function ac() { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function tone(midi, dur, wave = "sine", vol = .05, when = 0) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + when;
+  o.type = wave; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
+}
+function se(kind = "tap") {
+  if (D && !D.set.se) return;
+  try {
+    if (kind === "tap") tone(84, .09, "sine", .06);
+    if (kind === "done") [72,76,79,84].forEach((n, i) => tone(n, .25, "triangle", .09, i * .07));
+    if (kind === "page") tone(60, .18, "triangle", .05), tone(67, .18, "triangle", .05, .06);
+  } catch (e) {}
+}
+function stopBgm() { clearInterval(bgmTimer); bgmTimer = null; if (customAudio) { customAudio.pause(); customAudio = null; } }
+const inStory = () => cur.name === "story" || cur.name === "reader";
+function playBgm() {
+  stopBgm();
+  const set = D?.set || {bgm:true, track:"sora"};
+  if (!set.bgm || !started) return;
+  /* 標準曲のときは、物語の画面だけ冒険の曲に切り替える */
+  const track = inStory() && set.track === "sora" ? "tabi" : set.track;
+  if (track === "custom") {
+    idb("get").then(f => {
+      if (!f || D?.set.track !== "custom" || !D.set.bgm) return;
+      stopBgm(); customAudio = new Audio(URL.createObjectURL(f)); customAudio.loop = true; customAudio.volume = .5;
+      customAudio.play().catch(() => {});
+    });
+    return;
+  }
+  const t = TRACKS[track] || TRACKS.sora, beat = 60 / t.bpm / 2;
+  bgmStep = 0;
+  bgmTimer = setInterval(() => {
+    if (document.hidden) return;
+    const n = t.mel[bgmStep % 32];
+    if (n) tone(n, beat * 2.2, t.wave, t.wave === "square" ? .014 : .035);
+    if (bgmStep % 4 === 0) tone(t.bass[Math.floor(bgmStep / 8) % 4] + (bgmStep % 8 ? 7 : 0), beat * 3, "sine", .05);
+    bgmStep++;
+  }, beat * 1000);
+}
+/* 自分で追加したBGMはIndexedDBに保存 */
+function idb(mode, file) {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open("dreamlist_bgm", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("f");
+      r.onerror = () => res(null);
+      r.onsuccess = () => {
+        const s = r.result.transaction("f", mode === "put" ? "readwrite" : "readonly").objectStore("f");
+        const k = db.session || "guest", q = mode === "put" ? s.put(file, k) : s.get(k);
+        q.onsuccess = () => res(mode === "put" ? true : q.result); q.onerror = () => res(null);
+      };
+    } catch (e) { res(null); }
+  });
+}
+
+/* ========== 演出（紙吹雪・星） ========== */
+const fx = $("#fx"), fctx = fx.getContext("2d");
+let parts = [], fxOn = false;
+function burst(x, y, n = 36) {
+  if (app.classList.contains("calm")) return;
+  fx.width = app.clientWidth; fx.height = app.clientHeight;
+  const col = ["#FFD65A","#78CDE0","#ff8fab","#2457b8","#8fd694"];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, v = 2 + Math.random() * 6;
+    parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 3, r:4 + Math.random() * 6, rot:0, vr:(Math.random() - .5) * .4, c:col[i % 5], life:60 + Math.random() * 30, star:i % 3 === 0});
+  }
+  if (!fxOn) { fxOn = true; requestAnimationFrame(stepFx); }
+}
+function stepFx() {
+  fctx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life-- > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .22; p.vx *= .98; p.rot += p.vr;
+    fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.fillStyle = p.c; fctx.globalAlpha = Math.min(1, p.life / 25);
+    if (p.star) { fctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.r * .45 : p.r, a = i * Math.PI / 5; fctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } fctx.fill(); }
+    else fctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+    fctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(stepFx); else fxOn = false;
+}
+const celebrate = () => { se("done"); burst(app.clientWidth / 2, app.clientHeight * .4, 80); };
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ========== スライム流れ星（ぷるぷる・ポインタで変形） ========== */
+function slime(cv) {
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth || 340, H = 170;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a0 = -Math.PI / 2 + i * Math.PI / 5, a1 = a0 + Math.PI / 5, r0 = i % 2 ? 32 : 66, r1 = i % 2 ? 66 : 32;
+    for (let j = 0; j < 6; j++) {
+      const t = j / 6, x = Math.cos(a0) * r0 * (1 - t) + Math.cos(a1) * r1 * t, y = Math.sin(a0) * r0 * (1 - t) + Math.sin(a1) * r1 * t;
+      pts.push({bx:x, by:y, x, y, vx:0, vy:0});
+    }
+  }
+  let m = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) * W / r.width - W / 2, y:(e.clientY - r.top) * H / r.height - H / 2}; };
+  cv.onpointermove = e => m = pos(e);
+  cv.onpointerleave = cv.onpointerup = () => m = null;
+  cv.onpointerdown = e => { const p = pos(e); m = p; pts.forEach(q => { const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; q.vx += dx / d * 7; q.vy += dy / d * 7; }); se(); };
+  let t = 0;
+  (function loop() {
+    if (!cv.isConnected) return;
+    t += .04; c.clearRect(0, 0, W, H); c.save(); c.translate(W / 2, H / 2 + Math.sin(t) * 4);
+    /* 液体の尾 */
+    for (let i = 0; i < 9; i++) {
+      c.beginPath(); c.fillStyle = `rgba(120,205,224,${.75 - i * .07})`;
+      c.arc(-45 - i * 12, 30 + i * 6 + Math.sin(t * 3 - i * .7) * 5, Math.max(2, 17 - i * 1.7), 0, 7); c.fill();
+    }
+    pts.forEach((p, i) => {
+      const wob = 1 + Math.sin(t * 2.5 + i * .35) * .035;
+      p.vx += (p.bx * wob - p.x) * .07; p.vy += (p.by * wob - p.y) * .07;
+      if (m) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy); if (d < 55 && d > 0) { p.vx += dx / d * (55 - d) * .055; p.vy += dy / d * (55 - d) * .055; } }
+    });
+    const n = pts.length;
+    pts.forEach((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n]; p.vx += ((a.x - a.bx + b.x - b.bx) / 2 - (p.x - p.bx)) * .12; p.vy += ((a.y - a.by + b.y - b.by) / 2 - (p.y - p.by)) * .12; });
+    pts.forEach(p => { p.vx *= .88; p.vy *= .88; p.x += p.vx; p.y += p.vy; });
+    c.beginPath();
+    for (let i = 0; i <= n; i++) { const a = pts[i % n], b = pts[(i + 1) % n]; i ? c.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2) : c.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); }
+    const g = c.createRadialGradient(-15, -20, 5, 0, 0, 75); g.addColorStop(0, "#fff7c4"); g.addColorStop(.5, "#FFD65A"); g.addColorStop(1, "#ffbe33");
+    c.fillStyle = g; c.strokeStyle = "#2457b8"; c.lineWidth = 5; c.lineJoin = "round"; c.shadowColor = "#ffd65a99"; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0; c.stroke();
+    c.beginPath(); c.ellipse(-11, -21, 5, 10, .6, 0, 7); c.fillStyle = "#ffffffcc"; c.fill();
+    c.restore(); requestAnimationFrame(loop);
+  })();
+}
+
+/* ========== 画面遷移 ========== */
+let cur = {name:"splash", p:{}}, hist = [], pageEl = null;
+const TAB = {home:0, search:1, mypage:3, more:4};
+function go(name, p = {}, dir) {
+  if (!dir) {
+    if (name in TAB && cur.name in TAB) dir = TAB[name] >= TAB[cur.name] ? "right" : "left";
+    else dir = "fwd";
+    if (name in TAB || name === "splash" || name === "login") hist = []; else if (cur.name !== name) hist.push(cur);
+  }
+  const wasStory = inStory();
+  cur = {name, p}; closeModal(); se("page");
+  if (D && wasStory !== inStory() && D.set.track === "sora") playBgm();
+  const old = pageEl, el = document.createElement("div");
+  el.className = "page" + (["splash","login"].includes(name) ? " sky" : "");
+  el.innerHTML = VIEWS[name](p);
+  stage.appendChild(el); pageEl = el;
+  after(el);
+  if (!old) return;
+  old.style.pointerEvents = "none"; old.removeAttribute("id");
+  if (app.classList.contains("calm") || !el.animate) return old.remove();
+  const o = {duration:520, easing:"cubic-bezier(.22,1,.36,1)"};
+  const K = {
+    fwd:[[{transform:"translateX(100%) rotateY(-25deg)"},{transform:"none"}], [{transform:"none",opacity:1},{transform:"translateX(-30%) scale(.88)",opacity:0}]],
+    back:[[{transform:"translateX(-30%) scale(.88)",opacity:0},{transform:"none",opacity:1}], [{transform:"none"},{transform:"translateX(100%) rotateY(-25deg)"}]],
+    right:[[{transform:"translateX(60%) rotateY(55deg) scale(.8)",opacity:0},{transform:"none",opacity:1}], [{transform:"none",opacity:1},{transform:"translateX(-60%) rotateY(-55deg) scale(.8)",opacity:0}]],
+    left:[[{transform:"translateX(-60%) rotateY(-55deg) scale(.8)",opacity:0},{transform:"none",opacity:1}], [{transform:"none",opacity:1},{transform:"translateX(60%) rotateY(55deg) scale(.8)",opacity:0}]],
+    wipe:[[{clipPath:"circle(0% at 50% 75%)"},{clipPath:"circle(140% at 50% 75%)"}], [{opacity:1},{opacity:1}]]
+  }[dir];
+  if (dir === "back") el.style.zIndex = 0, old.style.zIndex = 1;
+  el.animate(K[0], o);
+  old.animate(K[1], {...o, fill:"forwards"});
+  setTimeout(() => { old.remove(); el.style.zIndex = ""; }, o.duration);
+}
+const back = () => { const p = hist.pop() || {name:"home", p:{}}; go(p.name, p.p, "back"); };
+/* 同じ画面の再描画（スクロール位置を保つ） */
+function refresh() {
+  const y = $(".body", pageEl)?.scrollTop || 0;
+  pageEl.innerHTML = VIEWS[cur.name](cur.p);
+  $$(".stagger", pageEl).forEach(e => e.classList.remove("stagger"));
+  after(pageEl);
+  const b = $(".body", pageEl); if (b) b.scrollTop = y;
+}
+function after(el) {
+  $$("canvas.slime", el).forEach(slime);
+  const c = $(".cube", el); if (c) cube(c);
+  if (cur.name === "reader") typeLine(el);
+  if (cur.name === "search") renderResults(el);
+}
+
+/* ========== 共通パーツ ========== */
+const header = (title, right = "") => `<header class="hd"><button class="ib" data-act="back" aria-label="戻る">${ic("back")}</button><span>${title}</span><span style="min-width:34px;display:flex;justify-content:flex-end">${right}</span></header>`;
+function navBar(on) {
+  const items = [["home","home","ホーム"],["search","search","探す"],["add","plus","追加"],["mypage",on === "mypage" ? "user" : "trophy","マイページ"],["more","user","その他"]];
+  return `<nav>${items.map(([k,i,l]) => `<button class="${on === k ? "on" : ""}" data-act="nav" data-v="${k}" id="nav-${k}">${ic(i)}${l}</button>`).join("")}</nav>`;
+}
+const goalRow = g => `<button class="row" data-act="open" data-id="${g.id}"><span class="th">${pic(g)}</span><span class="t">${esc(g.title)}<small>${esc(g.cat)}・${g.status}・${progress(g)}%</small><span class="prog" style="display:block"><i style="width:${progress(g)}%"></i></span></span>${ic("next")}</button>`;
+const catRow = (c, i) => `<button class="row tilt" data-act="catalog" data-i="${i}"><span class="th">${art(c.art)}</span><span class="t">${c.title}<small>♡ ${c.likes}</small></span>${ic("next")}</button>`;
+function todayTasks() {
+  const list = [];
+  const pr = {高:0, 中:1, 低:2};
+  [...active()].sort((a, b) => pr[a.priority] - pr[b.priority] || (a.due || "9999").localeCompare(b.due || "9999"))
+    .forEach(g => g.steps.forEach(s => { if (s.today && (!s.done || s.doneAt === ymd())) list.push([g, s]); }));
+  return list;
+}
+const taskLine = (g, s, full) => `<div class="task ${s.done ? "done" : ""}"><button class="chk ${s.done ? "on" : ""}" data-act="toggle" data-g="${g.id}" data-s="${s.id}" aria-label="完了">${s.done ? ic("check","width:16px;height:16px") : ""}</button><span class="tx">${esc(s.text)}${full ? "" : `<small style="display:block;color:#8a93a8">${esc(g.title)}</small>`}</span>${full ? `<span class="tag">${s.type === "mid" ? "中間目標" : "行動"}</span><button class="mini ${s.today ? "on" : ""}" data-act="today" data-g="${g.id}" data-s="${s.id}">今日</button><button class="mini" data-act="delStep" data-g="${g.id}" data-s="${s.id}" aria-label="削除">×</button>` : ""}</div>`;
+const WANT = {cheer:["♡ 応援希望","応援してほしい"], advice:["💡 アドバイス希望","アドバイスがほしい"], log:["✎ 記録のみ","記録だけしたい"]};
+
+function postCard(p, mine) {
+  const react = mine || p.want === "log" ? "" : `<div class="chips wrap">${(p.want === "advice" ? ["こうしてみたら？","一緒にやろう"] : ["ナイス！","その調子","応援してるよ"]).map(t => `<button class="chip" data-act="quick" data-id="${p.id}" data-t="${t}">${t}</button>`).join("")}</div>
+    <form class="field" data-form="comment" data-id="${p.id}" style="height:40px"><input name="t" maxlength="100" placeholder="${p.want === "advice" ? "アドバイスを書く" : "応援コメントを書く"}"><button class="link">送る</button></form>`;
+  return `<div class="card post tilt"><div class="who"><span class="av">${esc(p.who?.[0] || D.name[0])}</span><span style="flex:1">${esc(mine ? D.name : p.who)}</span><span class="tag">${WANT[p.want][0]}</span></div>
+    ${mine ? `<small style="color:#8a93a8">${jp(p.date)}・${esc(goal(p.goalId)?.title || "")}・${esc(p.visibility)}</small>` : ""}
+    <p>${esc(p.text)}</p>${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ""}
+    ${p.want === "log" ? `<small style="color:#9aa3b5">反応は求められていません</small>` : mine ? `<small>♡ ${p.likes}</small>` : `<button class="mini ${p.liked ? "on pop" : ""}" data-act="like" data-id="${p.id}">♡ ${p.likes}</button>`}
+    ${p.comments.map(c => `<div class="cm">${esc(D.name)}：${esc(c)}</div>`).join("")}${react}
+    <div style="text-align:right;margin-top:6px">${mine ? `<button class="mini" data-act="delPost" data-id="${p.id}">削除</button>` : `<button class="mini" data-act="report">通報</button> <button class="mini" data-act="block" data-who="${esc(p.who)}">ブロック</button>`}</div></div>`;
+}
+
+/* ========== 各画面 ========== */
+const VIEWS = {
+splash: () => `<div class="body center" style="justify-content:center">
+  <span class="tw" style="left:9%;top:14%;font-size:30px">★</span><span class="tw" style="left:5%;bottom:30%;font-size:38px;animation-delay:1s">★</span><span class="tw" style="right:9%;bottom:24%;font-size:24px;animation-delay:.5s">★</span>
+  <canvas class="slime" aria-label="ぷるぷるの流れ星"></canvas>
+  <div class="logo">Dream List</div><p style="font-size:13px;font-weight:700;margin-top:10px">〜いつかを「できた！」に変えよう。〜</p>
+  <p style="font-weight:700;line-height:1.8;margin:30px 0 40px">あなたの夢を応援する<br>目標達成アプリ</p>
+  <button class="btn" data-act="start">はじめる →</button></div>`,
+
+login: p => `<header class="hd"><button class="ib" data-act="toSplash" aria-label="戻る">${ic("back")}</button><span></span><button class="ib" data-act="mute" aria-label="BGM切り替え">${ic("music")}</button></header>
+  <div class="body center"><canvas class="slime" style="margin-top:-18px;height:150px"></canvas><div class="logo" style="font-size:30px">Dream List</div>
+  <p style="font-size:13px;font-weight:700;margin:10px 0 6px">${p.signup ? "アカウントを作成しましょう" : "ログインして始めましょう"}</p>
+  <form data-form="auth" style="width:100%">
+    ${p.signup ? `<div class="field">${ic("user")}<input name="name" placeholder="ニックネーム（本名は避けてね）" maxlength="20" required></div>` : ""}
+    <div class="field">${ic("mail")}<input name="email" type="email" placeholder="メールアドレス" required autocomplete="username"></div>
+    <div class="field">${ic("lock")}<input name="pw" type="password" placeholder="パスワード${p.signup ? "（6文字以上）" : ""}" minlength="6" required autocomplete="${p.signup ? "new-password" : "current-password"}"><button type="button" class="ib" data-act="eye" aria-label="表示切替">${ic("eyeoff","color:#20283B")}</button></div>
+    <button class="btn">${p.signup ? "登録する" : "ログイン"}</button></form>
+  <p style="font-size:12px;margin:10px;font-weight:700">または</p>
+  <button class="btn w" style="margin:0;flex:none" data-act="google"><b style="color:#4285F4;font-size:20px">G</b>Googleでログイン</button>
+  <p style="font-size:12px;margin-top:12px">${p.signup ? "登録済みの方は" : "アカウントをお持ちでない方は"}<button class="link" data-act="signup" data-v="${p.signup ? "" : "1"}">${p.signup ? "ログイン" : "新規登録"}</button></p></div>`,
+
+home: () => {
+  const t = todayTasks(), s = active()[0];
+  return `<header class="hd"><span style="display:flex;align-items:center;gap:6px">${logoStar(28)}Dream List</span><button class="ib" data-act="bell" aria-label="お知らせ">${ic("bell")}</button></header>
+  <div class="body stagger"><div class="banner tilt">${cityBanner}<b>一緒に、<br>夢を叶えよう✨</b></div>
+    <h2 class="sec bar">おすすめの夢リスト</h2><div>${CATALOG.slice(0,3).map(catRow).join("")}</div>
+    <button class="btn w sm" style="background:#e9edf5" data-act="nav" data-v="search">もっと見る ›</button>
+    <div><h2 class="sec bar">今日のやること</h2><div class="card">${t.length ? t.map(([g,x]) => taskLine(g,x)).join("") : `<div class="empty">今日の行動はまだありません。<br>夢の詳細で「今日」を押すと表示されます。</div>`}</div></div>
+    <div><h2 class="sec bar">ぼうけん物語</h2>${s ? `<button class="card row tilt" style="background:#fff7df" data-act="story" data-id="${s.id}">${logoStar(52)}<span class="t">「${esc(s.title)}」の物語<small>進捗 ${progress(s)}%・つづきを読む</small></span>${ic("next")}</button>` : `<div class="card empty">夢を追加すると物語がはじまります</div>`}</div>
+    <div><h2 class="sec bar">友達の活動</h2><button class="btn w sm" data-act="timeline">みんなの一歩を見る</button></div>
+    <div><h2 class="sec bar">自分の夢</h2>${active().map(goalRow).join("") || `<div class="empty">まだ夢がありません</div>`}</div></div>${navBar("home")}`;
+},
+
+search: p => {
+  p.cat ||= "すべて"; p.q ||= "";
+  const cats = [["旅行","plane","#e2f2ff","#2f8be0"],["勉強","book","#ece5ff","#7a52d6"],["健康","heart","#ffe4ec","#e8476f"],["社会貢献","tree","#e3f6e4","#379a45"],["趣味","music","#fff1d6","#d98a13"]];
+  return `${header("夢を探す")}<div class="body"><div class="chips">${["すべて","勉強","旅行","趣味","健康","社会貢献"].map(c => `<button class="chip ${p.cat === c ? "on" : ""}" data-act="cat" data-v="${c}">${c}</button>`).join("")}</div>
+  <h2 class="sec">人気のキーワード</h2><div class="chips wrap">${["旅行","英語","ダイエット","資格","スポーツ","ゲーム"].map(k => `<button class="chip" data-act="kw" data-v="${k}">${k}</button>${k === "ダイエット" ? '<i style="flex-basis:100%;margin-top:-8px"></i>' : ""}`).join("")}</div>
+  <div class="field" style="color:var(--sub)">${ic("search")}<input id="q" placeholder="キーワードで検索..." value="${esc(p.q)}"></div>
+  <h2 class="sec">カテゴリから探す</h2><div class="chips">${cats.map(([c,i,bg,fg]) => `<button class="chip tilt" style="width:76px;height:78px;padding:6px;border-radius:12px;background:${bg};border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px" data-act="cat" data-v="${c}">${ic(i,`color:${fg};width:28px;height:28px`)}${c}</button>`).join("")}</div>
+  <h2 class="sec">検索結果</h2><div id="results"></div></div>${navBar("search")}`;
+},
+
+detail: p => {
+  const c = p.i != null ? CATALOG[p.i] : null, g = c ? null : goal(p.id), x = g || c;
+  if (!x) return header("夢の詳細") + `<div class="empty">この夢は削除されました</div>`;
+  const pr = g ? progress(g) : 0, added = g || D.goals.some(a => a.title === c.title);
+  return `${header("夢の詳細", `<button class="ib" data-act="share" data-t="${esc(x.title)}" aria-label="共有">${ic("share")}</button>`)}<div class="body">
+  <div class="hero">${pic(x)}</div><h1 style="font-size:20px;margin-bottom:8px">${esc(x.title)}</h1>
+  <p style="font-size:13px;display:flex;gap:8px;align-items:center">${ic("cal","color:#2457b8;width:18px")}目標期限：${jp(x.due)}</p>
+  <p style="font-size:13px;display:flex;gap:8px;align-items:center;margin-top:4px">${ic("tag","color:#2457b8;width:18px")}カテゴリ：${esc(x.cat)}</p>
+  <p style="font-size:13px;margin:10px 0;line-height:1.7">${esc(x.desc || "小さな一歩から、はじめてみよう。")}</p>
+  <b style="font-size:13px">達成まで ${pr}%</b><div class="prog"><i style="width:${pr}%"></i></div>
+  <button class="btn" data-act="${added ? "added" : "addCat"}" data-i="${p.i}">${ic(added ? "check" : "plus")}${added ? "夢に追加済み" : "夢に追加する"}</button>
+  ${!g ? `<h2 class="sec">ステップの例</h2><div class="card">${c.steps.map(s => `<div class="task">・${s}</div>`).join("")}</div>` : `
+  <h2 class="sec bar">中間目標・小さな行動</h2><div class="card">${g.steps.map(s => taskLine(g,s,true)).join("") || `<div class="empty">最初の一歩を追加しよう</div>`}</div>
+  ${g.status !== "達成" ? `<form data-form="step" data-id="${g.id}"><div class="field"><input name="t" placeholder="例：問題を5問解く" maxlength="60" required><select name="type" style="border:0;background:none;font-size:12px"><option value="small">行動</option><option value="mid">中間目標</option></select><button class="link">追加</button></div></form>
+  <button class="btn" style="background:var(--star);border-color:var(--star);color:var(--navy)" data-act="achieve" data-id="${g.id}">${ic("trophy")}この夢を達成した！</button>` : `<div class="card">🏆 ${jp(g.achieved)} 達成<br><small>${esc(g.comment)}</small></div>`}
+  <button class="btn w" data-act="story" data-id="${g.id}">${ic("book")}ぼうけん物語を見る</button>
+  <button class="btn w" data-act="newPost" data-id="${g.id}">${ic("chat")}進捗を投稿する</button>
+  <button class="btn w" data-act="review" data-id="${g.id}">${ic("clock")}ここまでを振り返る</button>
+  <div class="two"><button class="btn w sm" data-act="edit" data-id="${g.id}">編集</button><button class="btn w sm" style="color:#d63850" data-act="delGoal" data-id="${g.id}">削除</button></div>`}</div>`;
+},
+
+mypage: () => {
+  const lv = Math.floor(D.totalPt / 200) + 1, pt = D.totalPt % 200;
+  return `${header("マイページ", `<button class="ib" data-act="settings" aria-label="設定">${ic("gear")}</button>`)}<div class="body stagger">
+  <div style="display:flex;gap:16px;align-items:center;padding:4px 6px 16px"><span class="av tilt" style="width:76px;height:76px;color:var(--navy)">${ic("user","width:52px;height:52px;fill:currentColor")}</span><div style="flex:1"><b style="font-size:17px">${esc(D.name)}さん</b><div style="font-weight:800;font-size:13px">Lv.${lv}</div><div class="prog"><i style="width:${pt/2}%"></i></div><div style="text-align:right;font-size:11px">${pt} / 200 pt</div></div></div>
+  <div class="two"><button class="stat tilt" style="border:0" data-act="album">${ic("star","color:#f5b700;fill:#FFD65A")}<br>達成した夢<b>${D.goals.length - active().length}件</b></button><button class="stat tilt" style="border:0" data-act="mydreams">${ic("trophy","color:#e0a100")}<br>挑戦中の夢<b>${active().filter(g => g.status === "挑戦中").length}件</b></button></div>
+  <div style="margin-top:10px"><button class="menu" data-act="history">${ic("cal")}<span>参加履歴</span>${ic("next")}</button><button class="menu" data-act="settings">${ic("gear")}<span>設定</span>${ic("next")}</button><button class="menu red" data-act="logout">${ic("out")}<span>ログアウト</span>${ic("next")}</button></div></div>${navBar("mypage")}`;
+},
+
+history: () => {
+  const total = D.history.reduce((a, h) => a + h.min, 0);
+  return `${header("参加履歴")}<div class="body stagger">${D.history.map(h => `<div class="row"><span class="th">${art(h.art)}</span><span class="t">${esc(h.title)}<small>${jp(h.date)}・${h.min}分</small></span></div>`).join("") || `<div class="empty">行動を完了すると、ここに記録されます</div>`}
+  <div class="card tilt" style="background:#e2f2ff;display:flex;gap:16px;align-items:center;justify-content:center;margin-top:12px">${ic("clock","width:40px;height:40px")}<div style="font-size:11px;font-weight:700">これまでの総活動時間<b style="display:block;font-size:22px">${+(total/60).toFixed(2)}時間</b></div></div></div>${navBar("mypage")}`;
+},
+
+more: () => {
+  const m = (act, i, l) => `<button class="menu" data-act="${act}">${ic(i)}<span>${l}</span>${ic("next")}</button>`;
+  const faces = [...active().map(g => g.title), "夢を追加","一歩ずつ","できた！","応援","挑戦","★"].slice(0,6);
+  const col = ["#FFD65A","#78CDE0","#ffb3c6","#c9b8ff","#a8e6a1","#DCEEFF"];
+  const tr = ["rotateY(0)","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
+  return `<header class="hd"><span>その他</span></header><div class="body"><div class="cubebox" aria-label="夢キューブ"><div class="cube">${faces.map((f,i) => `<div class="face" style="background:${col[i]}ee;transform:${tr[i]} translateZ(60px)">${esc(f)}</div>`).join("")}</div></div>
+  <p style="text-align:center;font-size:11px;color:var(--sub)">夢キューブ：ドラッグで回してね</p>
+  ${m("mydreams","star","夢リスト")}${m("stories","book","ぼうけん物語")}${m("timeline","heart","みんなの一歩（応援）")}${m("album","trophy","思い出アルバム")}${m("bgm","music","BGM")}${m("settings","gear","設定")}${m("tutorial","eye","チュートリアル")}</div>${navBar("more")}`;
+},
+
+mydreams: p => {
+  p.f ||= "すべて";
+  const l = D.goals.filter(g => p.f === "すべて" || g.status === p.f);
+  return `${header("夢リスト", `<button class="ib" data-act="newGoal" aria-label="追加">${ic("plus")}</button>`)}<div class="body"><div class="chips">${["すべて","未着手","挑戦中","達成"].map(f => `<button class="chip ${p.f === f ? "on" : ""}" data-act="filter" data-v="${f}">${f}</button>`).join("")}</div><div class="stagger">${l.map(goalRow).join("") || `<div class="empty">該当する夢はありません</div>`}</div></div>`;
+},
+
+timeline: p => {
+  p.t ||= "friends";
+  const friends = D.friends.filter(f => !D.blocked.includes(f.who));
+  const mio = friends.find(f => f.goal);
+  return `${header("みんなの一歩", `<button class="ib" data-act="newPost" aria-label="投稿">${ic("plus")}</button>`)}<div class="body"><div class="chips"><button class="chip ${p.t === "friends" ? "on" : ""}" data-act="tl" data-v="friends">友達</button><button class="chip ${p.t === "mine" ? "on" : ""}" data-act="tl" data-v="mine">自分の投稿</button></div>
+  <p style="font-size:10px;color:var(--sub);margin:6px 0">※友達はお試し用のサンプルです</p>
+  ${p.t === "friends" && mio ? `<div class="card tilt" style="background:#fff3da;font-size:12.5px"><b>応援のタイミング</b><br>${esc(mio.who)}さんは「${esc(mio.goal)}」と設定中。メッセージを送ってみませんか？<button class="btn sm" data-act="quick" data-id="${mio.id}" data-t="${esc(mio.goal)}、応援してるよ！">応援を送る</button></div>` : ""}
+  ${p.t === "friends" ? friends.map(f => postCard(f)).join("") : D.posts.map(x => postCard(x, true)).join("") || `<div class="empty">まだ投稿がありません</div>`}</div>`;
+},
+
+album: () => {
+  const l = D.goals.filter(g => g.status === "達成").sort((a,b) => b.achieved.localeCompare(a.achieved));
+  return `${header("思い出アルバム")}<div class="body"><div class="two stagger">${l.map(g => `<button class="card tilt" style="padding:6px;text-align:left" data-act="review" data-id="${g.id}"><span class="th" style="display:block;height:92px;border-radius:10px;overflow:hidden">${pic(g)}</span><b style="font-size:12.5px;display:block">${esc(g.title)}</b><small>${jp(g.achieved)}</small></button>`).join("")}</div>${l.length ? "" : `<div class="empty">達成した夢がここに並びます</div>`}</div>`;
+},
+
+review: p => {
+  const g = goal(p.id);
+  const ev = [[g.created, "🌱 夢を登録", g.title], ...g.steps.filter(s => s.done).map(s => [s.doneAt || g.created, s.type === "mid" ? "🚩 中間目標を達成" : "✅ 行動を完了", s.text]), ...D.posts.filter(x => x.goalId === g.id).map(x => [x.date, "💬 投稿", x.text])].sort((a,b) => a[0].localeCompare(b[0]));
+  if (g.status === "達成") ev.push([g.achieved, "🏆 達成！", g.comment]);
+  return `${header("振り返り")}<div class="body"><div class="hero">${pic(g)}</div><h2 class="sec">${esc(g.title)}</h2><p style="font-size:12px;margin-bottom:10px">完了した行動 ${g.steps.filter(s => s.done).length}回・投稿 ${D.posts.filter(x => x.goalId === g.id).length}件</p><div class="stagger">${ev.map(([d,k,t]) => `<div class="card" style="border-left:4px solid var(--accent)"><small>${jp(d)}</small><br><b style="font-size:13px">${k}</b><div style="font-size:13px">${esc(t)}</div></div>`).join("")}</div></div>`;
+},
+
+stories: () => `${header("ぼうけん物語")}<div class="body stagger">${D.goals.map(g => `<button class="row" data-act="story" data-id="${g.id}"><span class="th">${pic(g)}</span><span class="t">${esc(g.title)}<small>解放 ${CH.filter((_,i) => unlocked(g,i)).length} / ${CH.length} 章</small></span>${ic("next")}</button>`).join("") || `<div class="empty">夢を追加すると物語がはじまります</div>`}</div>`,
+
+story: p => {
+  const g = goal(p.id), st = storyOf(g);
+  const next = CH.find((c,i) => !unlocked(g,i));
+  return `${header("ぼうけん物語", `<button class="ib" data-act="mute" aria-label="BGM切り替え">${ic("music")}</button>`)}<div class="body"><div class="theater" data-act="read" data-id="${g.id}" data-c="${latest(g)}">${sceneHTML(CH[latest(g)].pages(g, st)[0])}</div>
+  <h2 class="sec">${esc(g.title)}（${progress(g)}%）</h2><div class="prog"><i style="width:${progress(g)}%"></i></div>
+  <p style="font-size:12px;margin:8px 0">${next ? (next.at === 100 ? "夢を達成するとエンディングが解放されます" : `あと ${next.at - progress(g)}% で次の章が解放されます`) : "すべての章が解放されました！"}</p>
+  <div class="thumbs">${CH.map((c,i) => unlocked(g,i) ? `<button class="thumb tilt" data-act="read" data-id="${g.id}" data-c="${i}" style="background:${BG[c.pages(g,st)[0].bg][0]}"><span style="width:38px">${SPR[c.icon]}</span>${c.title}</button>` : `<div class="thumb lock">${ic("lock")}${c.at === 100 ? "達成で解放" : c.at + "%で解放"}</div>`).join("")}</div>
+  <h2 class="sec">エンディング図鑑</h2><div class="chips wrap">${Object.entries(ENDINGS).map(([k,e]) => `<span class="chip ${D.goals.some(x => D.story[x.id]?.ending === k) ? "on" : ""}">${D.goals.some(x => D.story[x.id]?.ending === k) ? e.name : "？？？"}</span>`).join("")}</div>
+  <button class="btn w" data-act="open" data-id="${g.id}">行動して物語を進める</button></div>`;
+},
+
+reader: p => {
+  const g = goal(p.id), st = storyOf(g), ch = CH[p.c], pages = ch.pages(g, st), pg = pages[p.n];
+  const last = p.n === pages.length - 1, need = last && ch.choice && !st[ch.choice.key];
+  return `${header(ch.title, `<button class="ib" data-act="mute" aria-label="BGM切り替え">${ic("music")}</button>`)}<div class="body"><div class="theater" data-act="pageNext">${sceneHTML(pg)}</div>
+  <div class="speech" data-act="pageNext"><b>${pg.who}</b><div id="line" data-t="${esc(pg.text)}"></div></div>
+  ${need ? `<p style="font-size:12px;font-weight:800;margin-top:10px">どうする？（物語が分岐します）</p>${ch.choice.opts.map(([v,l]) => `<button class="btn w" data-act="choose" data-k="${ch.choice.key}" data-v="${v}">${l}</button>`).join("")}`
+  : `<div class="two">${p.n ? `<button class="btn w" data-act="pagePrev">まえへ</button>` : "<span></span>"}<button class="btn" data-act="${last ? "back" : "pageNext"}">${last ? "とじる" : "つぎへ"}</button></div>`}
+  <p style="text-align:center;font-size:11px;color:var(--sub);margin-top:8px">${p.n + 1} / ${pages.length}</p></div>`;
+}
+};
+
+function renderResults(el) {
+  const p = cur.p, q = p.q.trim().toLowerCase();
+  const hit = CATALOG.map((c,i) => [c,i]).filter(([c]) => (p.cat === "すべて" || c.cat === p.cat) && (!q || (c.title + c.cat + c.steps.join("")).toLowerCase().includes(q)));
+  $("#results", el).innerHTML = hit.map(([c,i]) => catRow(c,i)).join("") || `<div class="empty">見つかりませんでした</div>`;
+}
+
+/* ========== 紙芝居（オリジナルの切り絵キャラクター） ========== */
+const P = 'stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
+const S = (vb, body) => `<svg viewBox="${vb}">${body}</svg>`;
+const SPR = {
+  hero: S("0 0 100 130", `<g ${P}><path d="M30 62 14 112h72L70 62z" fill="#2457b8"/><path d="M36 110v16h11v-16M55 110v16h11v-16" fill="#6b4a36"/><circle cx="50" cy="42" r="30" fill="#ffd9b8"/><path d="M19 42Q16 6 52 8q34 2 30 38-10-20-32-20T19 42z" fill="#3aa88f"/><path d="M50 9q4-12 18-8-4 12-18 8z" fill="#8fd694"/></g><circle cx="40" cy="46" r="4" fill="#20283B"/><circle cx="62" cy="46" r="4" fill="#20283B"/><path d="M43 58q8 7 16 0" stroke="#20283B" stroke-width="3" fill="none"/><path d="M30 66q20 10 40 0v10q-20 10-40 0z" fill="#FFD65A"/>`),
+  kira: S("0 0 100 100", `<path d="${STAR_D}" fill="#FFD65A" ${P}/><path d="M36 50q5-6 10 0M56 50q5-6 10 0M44 60q7 7 14 0" stroke="#20283B" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4" fill="#ff9d9d"/><circle cx="69" cy="58" r="4" fill="#ff9d9d"/><path d="M35 70q15 9 32 0l8 14-14-5q-12 4-26-3z" fill="#78CDE0"/>`),
+  owl: S("0 0 100 110", `<g ${P}><path d="M20 30 18 6l22 14h20L82 6l-2 24q14 18 8 48-8 28-38 28T12 78Q6 48 20 30z" fill="#9a6b45"/><ellipse cx="50" cy="78" rx="24" ry="24" fill="#f3ddb5"/></g><circle cx="35" cy="44" r="14" fill="#fff"/><circle cx="65" cy="44" r="14" fill="#fff"/><circle cx="37" cy="45" r="6" fill="#20283B"/><circle cx="63" cy="45" r="6" fill="#20283B"/><path d="m44 56 6 10 6-10z" fill="#f2a33a"/>`),
+  moya: S("0 0 120 90", `<path d="M25 76Q2 74 10 54 6 32 32 32 40 6 66 14q24-2 26 24 24 2 20 24-2 18-24 16-14 10-32 2-16 6-31-4z" fill="#9b8fb8" ${P}/><path d="M40 46l14 5M80 46l-14 5M48 66q12-9 24 0" stroke="#20283B" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  tree: S("0 0 100 140", `<g ${P}><path d="M42 90h16v48H42z" fill="#8a5a35"/><path d="M50 4q34 4 34 34 18 14 6 36-12 22-40 20-30 2-40-20-10-24 8-36 0-30 32-34z" fill="#4faa55"/></g><circle cx="36" cy="40" r="9" fill="#82c96b"/><circle cx="64" cy="64" r="7" fill="#82c96b"/>`),
+  boat: S("0 0 140 110", `<g ${P}><path d="M68 8v70" stroke="#8a5a35"/><path d="M72 10 120 68H72z" fill="#fff4dc"/><path d="M64 22 28 68h36z" fill="#ff8fab"/><path d="M8 76h124l-22 28H32z" fill="#c9793f"/></g><path d="M68 8v70" stroke="#8a5a35" stroke-width="5"/>`),
+  tower: S("0 0 80 160", `<g ${P}><path d="M22 52h36l10 104H12z" fill="#fff4dc"/><path d="M20 26h40v28H20z" fill="#FFD65A"/><path d="m14 28 26-24 26 24z" fill="#e4576b"/></g><path d="M19 84h42l2 20H17zM15 126h50l2 18H13z" fill="#e4576b"/>`),
+  flag: S("0 0 80 120", `<g ${P}><path d="M16 8h7v108h-7z" fill="#8a5a35"/><path d="M23 12 74 32 23 54z" fill="#e4576b"/></g><path d="${STAR_D}" transform="translate(27 20) scale(.24)" fill="#FFD65A"/>`),
+  sun: S("0 0 100 100", `<g ${P}>${[0,45,90,135,180,225,270,315].map(a => `<path d="M45 18 50 2l5 16z" fill="#ffb833" transform="rotate(${a} 50 50)"/>`).join("")}<circle cx="50" cy="50" r="27" fill="#FFD65A"/></g>`),
+  cloud: S("0 0 120 70", `<path d="M22 60Q2 56 10 40q4-14 22-10 8-26 36-20 20 4 22 22 24-2 22 16-2 14-22 12z" fill="#fff" stroke="#cfe6f7" stroke-width="3"/>`),
+  rainbow: S("0 0 200 100", ["#ff7b8a","#ffb04d","#FFD65A","#8fd694","#78CDE0","#a58cf0"].map((c,i) => `<path d="M${10+i*10} 100a${90-i*10} ${90-i*10} 0 0 1 ${180-i*20} 0" fill="none" stroke="${c}" stroke-width="10"/>`).join(""))
+};
+const BG = {day:["#bfe6ff","#8fd06c","#6db955"], forest:["#cdebc0","#5da354","#417f45"], sea:["#c4ecff","#55b8d8","#2f90bd"], mountain:["#ffe1c4","#c59a74","#9c7657"], night:["#35477a","#3d6a5f","#2c5048"], eve:["#ffc9a3","#c9a65a","#a3823f"]};
+/* [絵, left%, bottom px, 幅px, 動き] */
+function sceneHTML(pg) {
+  const [sky, g1, g2] = BG[pg.bg];
+  return `<div class="scene" style="background:${sky}">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 62Q25 40 50 60T100 54v46H0z" fill="${g1}" stroke="#fff" stroke-width="1.2"/><path d="M0 80Q30 70 60 80t40-4v24H0z" fill="${g2}" stroke="#fff" stroke-width="1.2"/></svg>
+  ${pg.a.map(([k,x,y,w,an], i) => `<div class="act ${an || ""}" style="left:${x}%;bottom:${y}px;width:${w}px;animation-delay:-${i*.6}s">${SPR[k]}</div>`).join("")}</div>`;
+}
+const didToday = g => g.steps.some(s => s.doneAt === ymd());
+const ENDINGS = {
+  light:{name:"星の灯台", bg:"night", a:[["tower",62,50,80],["hero",18,28,80,"hop"],["kira",40,150,70,"spin"],["boat",2,70,90,"sway"]], text:"灯台に、あなたの星がともった。その光は、これから夢を目指すだれかの道しるべになる。"},
+  fest:{name:"森のお祝い祭り", bg:"forest", a:[["tree",0,60,100,"sway"],["owl",66,46,76,"hop"],["hero",34,26,90,"hop"],["moya",58,170,76,"float"],["kira",18,200,56,"spin"]], text:"森じゅうが集まってお祝いだ！ すっかり笑顔になったモヤも、いっしょに踊っている。"},
+  dawn:{name:"ひとり旅の朝", bg:"eve", a:[["sun",62,200,90,"spin"],["flag",58,50,72,"sway"],["hero",24,30,96,"walk"],["kira",6,170,52,"float"]], text:"自分の足で、ここまで来た。朝日の中で旗を立てると、次の地平線が見えた。"},
+  rainbow:{name:"虹のかけ橋", bg:"day", a:[["rainbow",8,130,300,"float"],["hero",28,28,92,"hop"],["kira",52,70,76,"flipx"],["owl",74,40,64,"sway"],["flag",4,46,60,"sway"]], text:"記録してきた一歩一歩が、七色の橋になった。過程もぜんぶ、あなたの宝物。"}
+};
+const pickEnding = (g, st) => D.posts.filter(p => p.goalId === g.id).length >= 3 ? "rainbow" : st.help !== "help" ? "dawn" : st.route === "sea" ? "light" : "fest";
+const CH = [
+ {title:"旅立ち", at:0, icon:"hero", pages:g => [
+  {bg:"day", who:"ナレーション", text:`紙の国のはずれで、ルカは一枚の地図を広げた。目的地には「${g.title}」と書かれている。`, a:[["sun",74,220,66,"spin"],["tree",2,60,90,"sway"],["hero",34,30,92,"walk"],["cloud",12,220,90,"float"]]},
+  {bg:"day", who:"キラ", text:didToday(g) ? "今日もう一歩進んだね！ ぼくの体、ぴかぴかだよ！" : "ぼくはキラ！ きみが一歩進むたびに、道がひらけるよ。", a:[["kira",52,110,100,"flipx"],["hero",14,30,92,"sway"],["tree",74,60,80,"sway"]]}]},
+ {title:"分かれ道", at:20, icon:"owl", choice:{key:"route", opts:[["forest","🌳 ささやきの森を通る"],["sea","⛵ 紙の帆船で海をわたる"]]}, pages:(g,st) => [
+  {bg:"forest", who:"ホウじい", text:"ほっほう、最初の一歩を踏み出したな。この先は道が二つに分かれておる。", a:[["tree",0,50,108,"sway"],["tree",72,70,90,"sway"],["owl",50,60,92,"hop"],["hero",18,28,84,"sway"]]},
+  {bg:st.route === "sea" ? "sea" : "forest", who:"ルカ", text:st.route ? (st.route === "sea" ? "海へ行こう！ 風に乗れば、きっと遠くまで行ける。" : "森へ行こう。ゆっくりでも、一歩ずつ。") : "森か、海か……どっちに進もう？", a:[["tree",2,70,92,"sway"],["boat",58,50,120,"sway"],["hero",34,28,90,"hop"],["kira",42,200,50,"float"]]}]},
+ {title:"試練", at:40, icon:"moya", pages:(g,st) => [
+  {bg:st.route === "sea" ? "sea" : "forest", who:"モヤ", text:"もう十分がんばったよ……今日はやめちゃおうよ……。", a:[st.route === "sea" ? ["boat",0,40,130,"sway"] : ["tree",0,60,110,"sway"],["moya",50,120,140,"float"],["hero",28,30,80,"sway"]]},
+  {bg:st.route === "sea" ? "sea" : "forest", who:"キラ", text:didToday(g) ? "今日の行動の光で、モヤが小さくなった！ すごいよ！" : "大きく考えなくていいんだ。小さな行動を一つ完了すれば、光がもどるよ。", a:[["moya",66,150,didToday(g) ? 60 : 110,"float"],["kira",36,130,90,"spin"],["hero",10,30,88,"hop"]]}]},
+ {title:"出会い", at:60, icon:"moya", choice:{key:"help", opts:[["help","🤝 モヤの話を聞いてあげる"],["rush","🏃 先を急ぐ"]]}, pages:(g,st) => [
+  {bg:"eve", who:"ナレーション", text:"夕暮れの道ばたで、あのモヤがしょんぼりしていた。「だれにも応援してもらえないんだ……」", a:[["moya",56,60,110,"sway"],["hero",14,30,90,"walk"],["tree",78,90,70,"sway"]]},
+  {bg:"eve", who:"ルカ", text:st.help ? (st.help === "help" ? "いっしょに行こうよ。応援しあえば、きっと大丈夫。" : "ごめんね、今は前に進みたいんだ。") : "どうしよう……。", a:[["moya",56,60,100,"hop"],["hero",20,30,94,"sway"],["kira",44,190,54,"float"]]}]},
+ {title:"山頂の前夜", at:80, icon:"kira", pages:(g,st) => [
+  {bg:"night", who:"キラ", text:st.help === "help" ? "見て、モヤが道を照らす雲になってくれてる！ ゴールはもうすぐだ。" : "静かな夜だね。ゴールの旗が、もう見えているよ。", a:[["flag",70,110,56,"sway"],["hero",24,30,92,"sway"],["kira",46,180,66,"spin"], ...(st.help === "help" ? [["moya",4,190,80,"float"]] : [])]},
+  {bg:"mountain", who:"ルカ", text:"ここまでの一歩は、ぜんぶ本物だ。あと少し、がんばろう。", a:[["flag",62,100,80,"sway"],["hero",30,28,96,"walk"],["cloud",4,210,100,"float"]]}]},
+ {title:"エンディング", at:100, icon:"flag", pages:(g,st) => {
+  const e = ENDINGS[st.ending || pickEnding(g, st)];
+  return [{bg:"mountain", who:"ナレーション", text:`ついにルカは「${g.title}」の場所にたどり着いた！`, a:[["flag",56,70,90,"sway"],["hero",24,30,96,"hop"],["kira",40,190,72,"spin"]]},
+    {bg:e.bg, who:`END「${e.name}」`, text:e.text, a:e.a}];
+ }}
+];
+const unlocked = (g, i) => CH[i].at === 100 ? g.status === "達成" : progress(g) >= CH[i].at || g.status === "達成";
+const latest = g => CH.reduce((a,_,i) => unlocked(g,i) ? i : a, 0);
+const storyOf = g => D.story[g.id] ||= {};
+let typer;
+function typeLine(el) {
+  clearInterval(typer);
+  const l = $("#line", el), t = l.dataset.t; let n = 0;
+  if (app.classList.contains("calm")) return l.textContent = t;
+  typer = setInterval(() => { l.textContent = t.slice(0, ++n); if (n >= t.length) clearInterval(typer); }, 28);
+}
+
+/* ========== 3Dキューブ操作 ========== */
+function cube(el) {
+  let rx = -22, ry = 30, vx = 0, vy = .5, drag = null;
+  const box = el.parentElement;
+  box.onpointerdown = e => { drag = {x:e.clientX, y:e.clientY}; box.setPointerCapture(e.pointerId); };
+  box.onpointermove = e => { if (!drag) return; vy = (e.clientX - drag.x) * .5; vx = -(e.clientY - drag.y) * .5; ry += vy; rx += vx; drag = {x:e.clientX, y:e.clientY}; };
+  box.onpointerup = box.onpointercancel = () => drag = null;
+  (function loop() {
+    if (!el.isConnected) return;
+    if (!drag && !app.classList.contains("calm")) { ry += vy; rx += vx; vx *= .94; vy = vy * .96 + .02; }
+    el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ========== モーダル ========== */
+function modal(html) { overlay.innerHTML = `<div class="modal">${html}</div>`; overlay.classList.add("show"); }
+function closeModal() { overlay.classList.remove("show"); overlay.innerHTML = ""; }
+const opts = (list, v) => list.map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("");
+const VIS = ["自分だけ","友達のみ","全体公開"], CATS = ["旅行","勉強","健康","趣味","社会貢献","その他"];
+function goalForm(g = {}) {
+  modal(`<h3>${g.id ? "夢を編集" : "新しい夢を追加"}</h3><form data-form="goal" data-id="${g.id || ""}">
+  <label class="l">夢・目標<input class="in" name="title" required maxlength="40" value="${esc(g.title)}"></label>
+  <div class="two"><label class="l">カテゴリ<select class="in" name="cat">${opts(CATS, g.cat || "その他")}</select></label><label class="l">期限<input class="in" type="date" name="due" value="${g.due || ""}"></label>
+  <label class="l">優先度<select class="in" name="priority">${opts(["高","中","低"], g.priority || "中")}</select></label><label class="l">公開範囲<select class="in" name="visibility">${opts(VIS, g.visibility || "自分だけ")}</select></label></div>
+  ${g.id && g.status !== "達成" ? `<label class="l">ステータス<select class="in" name="status">${opts(["未着手","挑戦中"], g.status)}</select></label>` : ""}
+  <label class="l">ひとこと<textarea class="in" name="desc" rows="2" maxlength="120">${esc(g.desc)}</textarea></label>
+  ${g.id ? "" : `<label class="l">最初の小さな行動<input class="in" name="first" maxlength="60" placeholder="例：参考書を用意する"></label>`}
+  <button class="btn">${g.id ? "保存する" : "追加して物語をはじめる"}</button><button type="button" class="btn w" data-act="close">キャンセル</button></form>`);
+}
+function postForm(goalId) {
+  if (!D.goals.length) return toast("先に夢を追加してください");
+  modal(`<h3>今日の進捗を投稿</h3><form data-form="post">
+  <label class="l">どの夢？<select class="in" name="goalId">${D.goals.map(g => `<option value="${g.id}" ${g.id === goalId ? "selected" : ""}>${esc(g.title)}</option>`).join("")}</select></label>
+  <label class="l">今日のこと<textarea class="in" name="text" rows="3" required maxlength="300" placeholder="途中経過や悩みもOK"></textarea></label>
+  <label class="l">写真<input class="in" type="file" name="photo" accept="image/*"></label>
+  <label class="l">どんな反応がほしい？</label>${Object.entries(WANT).map(([k,v],i) => `<label class="card" style="display:block;padding:9px;margin:6px 0 0;font-size:13px"><input type="radio" name="want" value="${k}" ${i ? "" : "checked"}> ${v[1]}</label>`).join("")}
+  <label class="l">公開範囲<select class="in" name="visibility">${opts(VIS, goal(goalId)?.visibility || "自分だけ")}</select></label>
+  <button class="btn">投稿する</button><button type="button" class="btn w" data-act="close">キャンセル</button></form>`);
+}
+function bgmModal() {
+  const s = D.set;
+  modal(`<h3>🎵 BGM</h3><div class="left">${[...Object.entries(TRACKS).map(([k,t]) => [k,t.name]), ["custom","追加した曲"]].map(([k,n]) => `<button class="btn ${s.track === k && s.bgm ? "" : "w"} sm" data-act="track" data-v="${k}">${n}</button>`).join("")}
+  <label class="l">自分のBGMを追加（音声ファイル・20MBまで）<input class="in" type="file" accept="audio/*" id="bgmFile"></label></div>
+  <button class="btn w" data-act="mute">${s.bgm ? "BGMを止める" : "BGMを流す"}</button><button class="btn" data-act="close">とじる</button>`);
+}
+function settingsModal() {
+  const s = D.set, row = (k,l) => `<label class="task"><span class="tx">${l}</span><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}></label>`;
+  modal(`<h3>設定</h3><div class="left"><label class="l">ニックネーム<input class="in" id="nick" maxlength="20" value="${esc(D.name)}"></label>
+  ${row("notify","アプリ内のお知らせ")}${row("se","効果音")}${row("calm","アニメーションを控えめにする")}
+  <p style="font-size:11px;color:var(--sub);margin-top:8px">ブロック中：${D.blocked.map(esc).join("、") || "なし"}</p>
+  ${D.blocked.length ? `<button class="btn w sm" data-act="unblock">ブロックをすべて解除</button>` : ""}</div>
+  <button class="btn" data-act="saveSet">保存してとじる</button>`);
+}
+
+/* ========== 写真の縮小 ========== */
+function shrink(file) {
+  return new Promise(res => {
+    if (!file || !file.size) return res("");
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 700 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .75)); };
+    img.onerror = () => { toast("画像を読み込めませんでした"); res(""); };
+    img.src = url;
+  });
+}
+
+/* ========== チュートリアル ========== */
+const TOUR = [
+  [null, "ようこそ！", "ぼくはキラ。Dream Listの使い方を案内するね。"],
+  ["#nav-home", "ホーム", "おすすめの夢、今日のやること、物語の入口があるよ（下にスクロール）。"],
+  ["#nav-search", "探す", "キーワードやカテゴリから夢のアイデアを見つけられるよ。"],
+  ["#nav-add", "追加", "夢の登録と進捗の投稿はここから。夢を追加すると物語がはじまる！"],
+  ["#nav-mypage", "マイページ", "レベル、達成した夢、参加履歴を確認できるよ。"],
+  ["#nav-more", "その他", "紙芝居、応援、アルバム、BGMはここ。さあ、冒険に出よう！"]
+];
+let tourN = 0;
+function tour(n) {
+  const t = $("#tour"); tourN = n;
+  if (n >= TOUR.length) { t.style.display = "none"; D.tutorial = true; save(); celebrate(); return; }
+  t.style.display = "block";
+  const [sel, title, text] = TOUR[n], sp = $("#spot"), tip = $("#tip"), a = app.getBoundingClientRect();
+  const r = sel && $(sel, pageEl)?.getBoundingClientRect();
+  Object.assign(sp.style, r ? {left:r.left - a.left - 4 + "px", top:r.top - a.top - 4 + "px", width:r.width + 4 + "px", height:r.height + 4 + "px", opacity:1} : {left:"50%", top:"30%", width:"0px", height:"0px"});
+  sp.style.borderWidth = r ? "3px" : "0";
+  tip.innerHTML = `<b style="display:flex;align-items:center;gap:6px">${logoStar(34)}${title}</b><p>${text}</p><div class="two"><button class="btn w sm" data-act="tourEnd">スキップ</button><button class="btn sm" data-act="tourNext">${n === TOUR.length - 1 ? "はじめる！" : `つぎへ ${n + 1}/${TOUR.length}`}</button></div>`;
+  tip.style.top = (r ? r.top - a.top - 190 : a.height * .32) + "px";
+}
+
+/* ========== ログイン処理 ========== */
+function enter(email) {
+  db.session = email; D = db.users[email].data; save();
+  app.classList.toggle("calm", D.set.calm);
+  go("home", {}, "wipe"); celebrate(); playBgm();
+  if (!D.tutorial) setTimeout(() => D && tour(0), 700);
+}
+
+/* ========== 操作 ========== */
+function toggleStep(gid, sid) {
+  const g = goal(gid), s = g.steps.find(x => x.id === sid), before = latest(g);
+  if (g.status === "達成") return toast("達成済みの夢です");
+  s.done = !s.done; s.doneAt = s.done ? ymd() : null;
+  if (s.done) {
+    g.status = "挑戦中";
+    if (!s.rewarded) { s.rewarded = true; D.totalPt += s.type === "mid" ? 30 : 10; }
+    D.history.unshift({id:s.id, title:s.text, date:ymd(), min:15, art:CAT_ART[g.cat]});
+    celebrate();
+    toast(latest(g) > before ? `📖 新しい章「${CH[latest(g)].title}」が解放されました！` : "できた！ +" + (s.type === "mid" ? 30 : 10) + "pt");
+  } else D.history = D.history.filter(h => h.id !== sid);
+  save(); refresh();
+}
+const ACT = {
+  start: () => go("login", {}, "wipe"),
+  toSplash: () => go("splash", {}, "back"),
+  signup: d => go("login", {signup:!!d.v}, d.v ? "right" : "left"),
+  eye: (d, el) => { const i = $("input", el.parentElement); i.type = i.type === "password" ? "text" : "password"; },
+  google: () => {
+    const k = "demo@dreamlist.local";
+    db.users[k] ||= {hash:"", data:newData("Dreamer", true)};
+    enter(k); toast("デモ版：Google認証は行わず、お試しアカウントで入ります");
+  },
+  back, close: closeModal,
+  nav: d => d.v === "add" ? modal(`<h3>追加する</h3><button class="btn" data-act="newGoal">${ic("star")}夢を追加</button><button class="btn w" data-act="newPost">${ic("chat")}進捗を投稿</button><button class="btn w" data-act="close">とじる</button>`) : cur.name !== d.v && go(d.v),
+  open: d => go("detail", {id:d.id}),
+  catalog: d => { const g = D.goals.find(x => x.title === CATALOG[d.i].title); go("detail", g ? {id:g.id} : {i:+d.i}); },
+  addCat: d => {
+    const c = CATALOG[d.i];
+    const g = mkGoal({title:c.title, cat:c.cat, art:c.art, steps:c.steps, visibility:"自分だけ"});
+    D.goals.unshift(g); save(); cur.p = {id:g.id}; refresh(); celebrate(); toast("📖 新しい物語がはじまりました！");
+  },
+  added: () => toast("この夢はリストに追加されています"),
+  newGoal: () => goalForm(),
+  edit: d => goalForm(goal(d.id)),
+  delGoal: d => modal(`<h3>この夢を削除しますか？</h3><p style="font-size:12px;margin-top:8px">行動と物語も消えます。</p><div class="two"><button class="btn w" data-act="close">キャンセル</button><button class="btn" data-act="delGoalOk" data-id="${d.id}">削除</button></div>`),
+  delGoalOk: d => { D.goals = D.goals.filter(g => g.id !== d.id); delete D.story[d.id]; save(); closeModal(); hist = hist.filter(h => h.p.id !== d.id); back(); },
+  toggle: d => toggleStep(d.g, d.s),
+  today: d => { const s = goal(d.g).steps.find(x => x.id === d.s); s.today = !s.today; save(); refresh(); },
+  delStep: d => { const g = goal(d.g); g.steps = g.steps.filter(x => x.id !== d.s); save(); refresh(); },
+  achieve: d => modal(`<h3>🏆 達成おめでとう！</h3><form data-form="achieve" data-id="${d.id}"><label class="l">達成の写真<input class="in" type="file" name="photo" accept="image/*"></label><label class="l">感想<textarea class="in" name="comment" rows="3" maxlength="200" required></textarea></label><button class="btn">アルバムに保存</button><button type="button" class="btn w" data-act="close">まだ</button></form>`),
+  share: d => { const t = `「${d.t}」に挑戦中！ #DreamList`; navigator.clipboard?.writeText(t).then(() => toast("共有用の文章をコピーしました"), () => toast(t)) ?? toast(t); },
+  newPost: d => postForm(d.id),
+  review: d => go("review", {id:d.id}),
+  album: () => go("album"), history: () => go("history"), mydreams: () => go("mydreams"), stories: () => go("stories"), timeline: () => go("timeline"),
+  story: d => go("story", {id:d.id}),
+  read: d => go("reader", {id:d.id, c:+d.c, n:0}),
+  pageNext: () => {
+    const p = cur.p, g = goal(p.id), st = storyOf(g), ch = CH[p.c];
+    if (p.n >= ch.pages(g, st).length - 1) return;
+    p.n++;
+    if (ch.at === 100 && !st.ending) { st.ending = pickEnding(g, st); save(); celebrate(); }
+    se("page"); refresh();
+  },
+  pagePrev: () => { cur.p.n--; refresh(); },
+  choose: d => { storyOf(goal(cur.p.id))[d.k] = d.v; save(); celebrate(); refresh(); },
+  cat: d => { cur.p.cat = d.v; cur.p.q = ""; refresh(); },
+  kw: d => { cur.p.q = d.v; cur.p.cat = "すべて"; refresh(); $("#results", pageEl).scrollIntoView({behavior:"smooth", block:"nearest"}); },
+  filter: d => { cur.p.f = d.v; refresh(); },
+  tl: d => { cur.p.t = d.v; refresh(); },
+  like: (d, el) => { const p = D.friends.find(x => x.id === d.id); p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.liked) { const r = el.getBoundingClientRect(), a = app.getBoundingClientRect(); burst(r.x - a.x + 20, r.y - a.y, 18); } save(); refresh(); },
+  quick: d => { D.friends.find(x => x.id === d.id).comments.push(d.t); save(); refresh(); toast("応援を送りました"); },
+  delPost: d => { D.posts = D.posts.filter(p => p.id !== d.id); save(); refresh(); },
+  report: () => toast("通報を受け付けました（デモ版のため送信はされません）"),
+  block: d => { D.blocked.push(d.who); save(); refresh(); toast(d.who + "さんをブロックしました"); },
+  unblock: () => { D.blocked = []; save(); settingsModal(); refresh(); },
+  bell: () => {
+    const t = todayTasks().filter(([,s]) => !s.done).length;
+    modal(`<h3>お知らせ</h3><div class="left" style="font-size:13px">${D.set.notify ? `<div class="task">📝 今日のやることが${t}件あります</div><div class="task">💪 みおさんが目標に挑戦中です</div>` : `<div class="empty">お知らせはオフです</div>`}</div><button class="btn" data-act="close">とじる</button>`);
+  },
+  settings: settingsModal,
+  saveSet: () => { D.name = $("#nick").value.trim() || D.name; $$("[data-set]", overlay).forEach(i => D.set[i.dataset.set] = i.checked); app.classList.toggle("calm", D.set.calm); save(); closeModal(); refresh(); },
+  bgm: bgmModal,
+  track: d => { D.set.track = d.v; D.set.bgm = true; save(); playBgm(); bgmModal(); if (d.v === "custom") idb("get").then(f => f || toast("下の欄から曲を追加してください")); },
+  mute: () => {
+    if (!D) { if (bgmTimer) { stopBgm(); toast("BGM オフ"); } else { playBgm(); toast("BGM オン"); } return; }
+    D.set.bgm = !D.set.bgm; save(); playBgm(); toast(D.set.bgm ? "BGM オン" : "BGM オフ"); if (overlay.classList.contains("show")) bgmModal();
+  },
+  tutorial: () => { go("home"); setTimeout(() => tour(0), 600); },
+  tourNext: () => tour(tourN + 1),
+  tourEnd: () => tour(TOUR.length),
+  logout: () => modal(`${logoStar(52)}<h3>ログアウトしますか？</h3><p style="font-size:12px;margin:8px 0">Dream Listからログアウトします。</p><div class="two"><button class="btn w" style="border-color:var(--navy)" data-act="close">キャンセル</button><button class="btn" data-act="logoutOk">ログアウト</button></div>`),
+  logoutOk: () => { db.session = null; save(); D = null; stopBgm(); app.classList.remove("calm"); go("splash", {}, "wipe"); }
+};
+const FORMS = {
+  auth: async (f, form) => {
+    const email = f.get("email").trim().toLowerCase(), h = await hash(email + "|" + f.get("pw")), u = db.users[email];
+    if (cur.p.signup) {
+      if (u) return toast("このメールアドレスは登録済みです");
+      db.users[email] = {hash:h, data:newData(f.get("name").trim() || "Dreamer")};
+    } else if (!u || u.hash !== h) {
+      form.animate?.([{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"none"}], {duration:120, iterations:3});
+      return toast("メールアドレスかパスワードが違います");
+    }
+    enter(email);
+  },
+  goal: f => {
+    const id = f.form.dataset.id, o = Object.fromEntries(["title","cat","due","priority","visibility","desc"].map(k => [k, f.get(k).trim()]));
+    if (!o.title) return toast("夢の名前を入力してください");
+    if (id) { Object.assign(goal(id), o); if (f.get("status")) goal(id).status = f.get("status"); save(); closeModal(); refresh(); return; }
+    const first = f.get("first").trim(), g = mkGoal({...o, steps:first ? [first] : []});
+    D.goals.unshift(g); save(); closeModal(); go("detail", {id:g.id}); celebrate(); toast("📖 新しい物語がはじまりました！");
+  },
+  step: (f, form) => { const t = f.get("t").trim(); if (!t) return; goal(form.dataset.id).steps.push({id:uid(), text:t, type:f.get("type"), done:false, today:false}); save(); refresh(); },
+  post: async f => {
+    const text = f.get("text").trim(); if (!text) return toast("内容を入力してください");
+    const p = {id:uid(), goalId:f.get("goalId"), text, want:f.get("want"), visibility:f.get("visibility"), photo:await shrink(f.get("photo")), date:ymd(), likes:0, comments:[]};
+    D.posts.unshift(p); D.totalPt += 5; save(); closeModal(); go("timeline", {t:"mine"}); celebrate();
+  },
+  achieve: async (f, form) => {
+    const g = goal(form.dataset.id), photo = await shrink(f.get("photo"));
+    if (g.status === "達成") return;
+    Object.assign(g, {status:"達成", achieved:ymd(), comment:f.get("comment").trim()}); if (photo) g.photo = photo;
+    D.totalPt += 100; save(); closeModal(); refresh(); celebrate();
+    modal(`<div class="theater" style="height:240px">${sceneHTML(CH[5].pages(g, storyOf(g))[0])}</div><h3 style="margin-top:12px">エンディングが解放されました！</h3><button class="btn" data-act="read" data-id="${g.id}" data-c="5">エンディングを見る</button><button class="btn w" data-act="close">あとで</button>`);
+  },
+  comment: (f, form) => { const t = f.get("t").trim(); if (!t) return; D.friends.find(x => x.id === form.dataset.id).comments.push(t); save(); refresh(); }
+};
+
+/* ========== イベント ========== */
+app.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || !app.contains(el)) return;
+  ACT[el.dataset.act]?.(el.dataset, el);
+});
+app.addEventListener("submit", e => {
+  e.preventDefault();
+  const form = e.target, f = new FormData(form); f.form = form;
+  FORMS[form.dataset.form]?.(f, form);
+});
+app.addEventListener("input", e => { if (e.target.id === "q") { cur.p.q = e.target.value; renderResults(pageEl); } });
+app.addEventListener("change", e => {
+  if (e.target.id !== "bgmFile") return;
+  const file = e.target.files[0]; if (!file) return;
+  if (file.size > 20 * 1024 * 1024) return toast("20MBまでのファイルを選んでください");
+  idb("put", file).then(ok => { if (!ok) return toast("曲を保存できませんでした"); D.set.track = "custom"; D.set.bgm = true; save(); playBgm(); bgmModal(); toast("BGMを追加しました"); });
+});
+/* 押した瞬間：波紋と効果音／初回操作でBGM開始 */
+app.addEventListener("pointerdown", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const r = b.getBoundingClientRect(), s = document.createElement("span"), d = Math.max(r.width, r.height);
+  s.className = "ripple"; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 600); se();
+});
+addEventListener("click", () => { if (!started) { started = true; playBgm(); } }, {capture:true, once:true});
+/* 3Dチルト */
+let tilted = null;
+const untilt = () => { if (tilted) { tilted.style.transform = ""; tilted.classList.remove("on"); tilted = null; } };
+function tiltMove(e) {
+  const t = e.target.closest?.(".tilt");
+  if (t !== tilted) untilt();
+  if (!t || app.classList.contains("calm")) return;
+  const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  tilted = t; t.classList.add("on");
+  t.style.transform = `perspective(600px) rotateX(${(.5 - y) * 14}deg) rotateY(${(x - .5) * 14}deg) scale(1.02)`;
+  t.style.setProperty("--gx", x * 100 + "%"); t.style.setProperty("--gy", y * 100 + "%");
+}
+app.addEventListener("pointermove", tiltMove);
+app.addEventListener("pointerleave", untilt);
+app.addEventListener("pointerup", e => e.pointerType !== "mouse" && setTimeout(untilt, 150));
+app.addEventListener("pointercancel", untilt);
+
+setInterval(() => { const d = new Date(); $("#clock").textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; }, 1000);
+
+/* ========== 起動 ========== */
+if (db.session && db.users[db.session]) { D = db.users[db.session].data; app.classList.toggle("calm", D.set.calm); go("home"); }
+else go("splash");
+</script>
+</body>
+</html>
